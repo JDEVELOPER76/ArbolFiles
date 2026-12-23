@@ -1,0 +1,86 @@
+importar "procesos/procesos" como pro
+importar "sistema/sistem" como sys
+importar "decoracion/decoracion" como deco
+importar "color/color" como cl
+importar "consola/consola" como consola
+
+vacio imprimir_opciones():
+    escribir("Opciones disponibles para ARB")
+    escribir("1. muestra el arbol del directorio actual")
+    escribir("2. muestra el arbol de un directorio especifico con una ruta")
+    escribir("3. retorna un archivo .txt con el arbol del directorio elegido no muestra nada en la consola")
+    escribir("4. obtener ayuda de como usar arb.exe ")
+    escribir("5. obtener la version de arb y ArbInterfaz")
+    escribir("6. salir del programa")
+int principal():
+    cl.imprimir_verde(deco.letras_suaves("ARB INTERFZAS"))
+    mientras verdadero:
+        imprimir_opciones()
+        cadena user = consola.preguntar("Ingresa una opcion", "")
+        si user == "1":
+            intentar:
+                lista<cadena> argumentos = [c"--dir={sys.dir_actual()}"]
+                cadena res = pro.capturar_salida("./arb.exe", argumentos)
+                escribir("")
+                sys.imprimir(res, falso)
+                leer("Presiona enter para continuar....")
+                continuar
+            capturar RuntimeError como err:
+            cl.imprimir_rojo(c"Error al ejecutar arb.exe: {err}")
+                retornar 1
+        si user == "2":
+            cadena ruta = consola.preguntar("Ingresa la ruta del directorio", "")
+            intentar:
+                lista<cadena> argumentos = [c"--dir={ruta}"]
+                cadena res = pro.capturar_salida("./arb.exe", argumentos)
+                escribir("")
+                sys.imprimir(res, falso)
+                leer("Presiona enter para continuar....")
+                continuar
+            capturar RuntimeError como err:
+                cl.imprimir_rojo(c"Error al ejecutar arb.exe: {err}")
+                retornar 1
+        si user == "3":
+            cadena ruta = consola.preguntar("Ingresa la ruta del directorio ", "")
+            cadena name_file = consola.preguntar("Ingresa el nombre del archivo .txt a generar [sin extension]", "")
+            intentar:
+                lista<cadena> argumentos = [c"--dir={ruta}", c"--txt={name_file}.txt"]
+                entero res = pro.ejecutar("./arb.exe", argumentos,falso)
+                si res != 0:
+                    cl.imprimir_rojo(c"Error al ejecutar arb.exe: {res}")
+                    retornar 1 
+                demas:
+                    cl.imprimir_verde(c"Archivo {name_file}.txt generado correctamente")
+                    cl.imprimir_verde(c"ruta {sys.dir_actual()}/{name_file}.txt")
+                continuar
+            capturar RuntimeError como err:
+                cl.imprimir_rojo(c"Error al ejecutar arb.exe: {err}")
+                retornar 1
+        si user == "4":
+            intentar:
+                lista<cadena> argumentos = ["--ayuda"]
+                cadena res = pro.capturar_salida("./arb.exe", argumentos)
+                escribir("")
+                sys.imprimir(res, falso)
+                leer("Ingresa enter para continuar....")
+                continuar
+            capturar RuntimeError como err:
+                cl.imprimir_rojo(c"Error al ejecutar arb.exe: {err}")
+                retornar 1
+        si user == "5":
+            intentar:
+                lista<cadena> argumentos = ["--version"]
+                cadena res = pro.capturar_salida("./arb.exe", argumentos)
+                escribir("")
+                sys.imprimir(res,falso)
+                cl.imprimir_azul(c"ArbInterfaz 1.0 version: [{sys.sistema()}]")
+                continuar
+            capturar RuntimeError como err:
+                cl.imprimir_rojo(c"Error al ejecutar arb.exe: {err}")
+                retornar 1
+        si user == "6":
+            cl.imprimir_verde("ArbInterfaz cerrado correctamente")
+	    leer("Press enter para salir....")
+            romper
+
+    retornar 0
